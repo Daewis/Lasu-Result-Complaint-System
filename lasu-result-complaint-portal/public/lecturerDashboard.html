@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lecturer Dashboard - LASU Result Complaint Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { min-height: 100vh; background: linear-gradient(to bottom right, #e0f2fe, #fff7ed); color: #111; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 20px; background: rgba(255,255,255,0.8); backdrop-filter: blur(5px); }
+    header h1 { font-size: 24px; font-weight: bold; }
+    header button { padding: 8px 16px; background: #1e3c72; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    main { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+
+    /* Stats Cards */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 40px; }
+    .card { background: #fff; border-radius: 15px; padding: 20px; box-shadow: 0 6px 15px rgba(0,0,0,0.15); transition: 0.3s; }
+    .card:hover { box-shadow: 0 12px 25px rgba(0,0,0,0.25); }
+    .card h3 { font-size: 16px; color: #555; margin-bottom: 10px; }
+    .card p { font-size: 24px; font-weight: bold; }
+    .card .icon { width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; border-radius: 50%; }
+
+    .card-blue .icon { background: #dbeafe; color: #1e3c72; }
+    .card-red .icon { background: #fee2e2; color: #dc2626; }
+    .card-green .icon { background: #dcfce7; color: #16a34a; }
+
+    /* Flagged Courses */
+    .flagged { background: #fef3c7; padding: 20px; border-radius: 12px; margin-bottom: 40px; }
+    .flagged h3 { color: #b45309; margin-bottom: 10px; }
+    .flagged-course { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+
+    /* Quick Actions */
+    .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 40px; }
+    .quick-action { background: #1e3c72; color: white; border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .quick-action button { background: white; color: #1e3c72; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+
+    /* Recent Complaints & Notifications */
+    .section { margin-bottom: 40px; }
+    .section h2 { font-size: 20px; margin-bottom: 20px; }
+    .complaints, .notifications { display: flex; flex-direction: column; gap: 15px; }
+    .complaint-card, .notification-card { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .complaint-card p, .notification-card p { margin-bottom: 5px; }
+
+    .no-data { text-align: center; color: #888; padding: 30px; }
+
+    @media (max-width: 700px) { 
+      .stats { grid-template-columns: 1fr; } 
+      .quick-actions { grid-template-columns: 1fr; } 
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Welcome, <span id="user-name">Lecturer</span>!</h1>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<main>
+  <!-- Role & Department -->
+  <p id="role-department" style="margin-bottom: 20px; font-size:16px; color:#555;"></p>
+
+  <!-- Stats Cards -->
+  <div class="stats">
+    <div class="card card-blue">
+      <h3>Pending Complaints</h3>
+      <p id="total-complaints">0</p>
+      <div class="icon">📄</div>
+    </div>
+    <div class="card card-red">
+      <h3>High Priority</h3>
+      <p id="priority-complaints">0</p>
+      <div class="icon">⚠️</div>
+    </div>
+    <div class="card card-green">
+      <h3>This Week</h3>
+      <p id="recent-complaints">0</p>
+      <div class="icon">⏰</div>
+    </div>
+  </div>
+
+  <!-- Flagged Courses (Level Adviser only) -->
+  <div id="flagged-courses" class="flagged" style="display:none;">
+    <h3>⚠️ Flagged Courses Alert</h3>
+    <div id="flagged-list"></div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <div class="quick-action">
+      <div>
+        <h3>Manage Complaints</h3>
+        <p>Review and process pending complaints</p>
+      </div>
+      <button onclick="window.location.href='/manageComplaint.html'">View All</button>
+    </div>
+    <div class="quick-action" id="portal-settings" style="display:none;">
+      <div>
+        <h3>Portal Settings</h3>
+        <p>Set complaint submission dates</p>
+      </div>
+      <button onclick="window.location.href='portalSettings.html'">Settings</button>
+    </div>
+  </div>
+
+  <!-- Recent Complaints -->
+  <div class="section">
+    <h2>Recent Complaints</h2>
+    <div class="complaints" id="recent-complaints-list">
+      <div class="no-data">No pending complaints</div>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div class="section">
+    <h2>Recent Notifications</h2>
+    <div class="notifications" id="notifications-list">
+      <div class="no-data">No new notifications</div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // 1. GET USER FIRST (Move this from the bottom to the top)
+  const user = JSON.parse(localStorage.getItem('lasuPortalUser'));
+
+
+  // --- DOM Elements ---
+  const userName = document.getElementById('user-name');
+  const roleDepartment = document.getElementById('role-department');
+  const portalSettings = document.getElementById('portal-settings');
+  const flaggedCoursesDiv = document.getElementById('flagged-courses');
+  const flaggedList = document.getElementById('flagged-list');
+
+  // --- Dummy Data ---
+  const complaints = [
+    { title: 'Grade Issue in MATH101', status: 'pending_la', priority_flag: true, created_date: '2025-11-08' },
+    { title: 'CS102 Exam not graded', status: 'pending_la', priority_flag: false, created_date: '2025-11-09' }
+  ];
+
+  const notifications = [
+    { title: 'System Maintenance', message: 'Portal will be down tomorrow.' }
+  ];
+
+  // --- Logic that uses 'user' (Now this works because 'user' is defined above) ---
+  
+  // Flagged courses logic
+  const flaggedCourses = user.role_type === 'level_adviser' ? [
+    { course_code: 'MATH101', course_title: 'Calculus I', session: '2024/2025', semester: 'First', complaint_count: 5 }
+  ] : [];
+
+  // Set User Name
+  userName.textContent = user.title + ' ' + user.surname;
+  
+  // Set Role/Department
+  const roleMap = { level_adviser: 'Level Adviser', hod: 'Head of Department', dean: 'Dean' };
+  roleDepartment.textContent = `${roleMap[user.role_type] || 'Staff'} - ${user.department || 'N/A'}`;
+
+  // Stats Logic
+  const totalComplaints = complaints.length;
+  const priorityComplaints = complaints.filter(c => c.priority_flag).length;
+  const recentComplaints = complaints.filter(c => {
+    const days = (new Date() - new Date(c.created_date)) / (1000*60*60*24);
+    return days <= 7;
+  }).length;
+
+  document.getElementById('total-complaints').textContent = totalComplaints;
+  document.getElementById('priority-complaints').textContent = priorityComplaints;
+  document.getElementById('recent-complaints').textContent = recentComplaints;
+
+  // Show portal settings only for Level Adviser
+  if (user.role_type === 'level_adviser') {
+    portalSettings.style.display = 'flex';
+  }
+
+  // Render Flagged courses
+  if (flaggedCourses.length > 0) {
+    flaggedCoursesDiv.style.display = 'block';
+    flaggedCourses.forEach(course => {
+      const div = document.createElement('div');
+      div.className = 'flagged-course';
+      div.innerHTML = `
+        <div>
+          <strong>${course.course_code} - ${course.course_title}</strong><br>
+          <small>${course.session} • ${course.semester}</small>
+        </div>
+        <div>
+          <strong>${course.complaint_count}</strong><br>
+          <small>complaints</small>
+        </div>
+      `;
+      flaggedList.appendChild(div);
+    });
+  }
+
+  // Render Recent complaints list
+  const complaintsContainer = document.getElementById('recent-complaints-list');
+  complaintsContainer.innerHTML = '';
+  if (complaints.length > 0) {
+    complaints.slice(0,5).forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'complaint-card';
+      div.innerHTML = `<p><strong>Title:</strong> ${c.title}</p><p><strong>Status:</strong> ${c.status}</p>`;
+      complaintsContainer.appendChild(div);
+    });
+  } else {
+    complaintsContainer.innerHTML = '<div class="no-data">No pending complaints</div>';
+  }
+
+  // Render Notifications
+  const notifContainer = document.getElementById('notifications-list');
+  notifContainer.innerHTML = '';
+  if (notifications.length > 0) {
+    notifications.slice(0,5).forEach(n => {
+      const div = document.createElement('div');
+      div.className = 'notification-card';
+      div.innerHTML = `<p><strong>${n.title}</strong></p><p>${n.message}</p>`;
+      notifContainer.appendChild(div);
+    });
+  } else {
+    notifContainer.innerHTML = '<div class="no-data">No new notifications</div>';
+  }
+
+  function logout() {
+    localStorage.removeItem('lasuPortalUser');
+    window.location.href = 'welcome.html';
+  }
+
+  if (!user || user.userType !== 'lecturer') {
+    logout();
+  }
+</script>
+</body>
+</html>

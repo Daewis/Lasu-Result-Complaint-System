@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LASU Result Complaint Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { min-height: 100vh; background: #1a4a9f; /* Simplified background to match the header color for consistency */
+      color: #fff; }
+    a { text-decoration: none; }
+
+    /* --- Header Styling --- */
+    header {
+      background: #2357a7; /* Darker blue background for the header as seen in the image */
+      padding: 20px 0; /* Padding top/bottom, 0 left/right */
+      display: flex; /* Use flexbox to center the inner content */
+      justify-content: center; /* Center horizontally */
+      width: 100%; /* Make the header span full width */
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2); /* Subtle shadow for depth */
+    }
+
+    .inner-header { /* New container to hold header content */
+      display: flex;
+      align-items: center;
+      max-width: 1200px; /* Max width for content, adjust as needed */
+      width: 100%; /* Take full width up to max-width */
+      padding: 0 20px; /* Padding on sides for smaller screens */
+    }
+
+    .logo {
+      width: 50px;
+      height: 50px;
+      background: #fff;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-right: 15px;
+      flex-shrink: 0; /* Prevent logo from shrinking */
+    }
+    .logo svg { width: 30px; height: 30px; fill: #1e3c72; } /* Icon fill color */
+    header h1 { font-size: 24px; font-weight: bold; }
+    header p { font-size: 14px; color: #c0d6f7; }
+
+    /* --- Main Content Styling --- */
+    main { max-width: 1200px; margin: 50px auto; text-align: center; padding: 0 20px; }
+    main h2 { font-size: 36px; margin-bottom: 15px; }
+    main p { font-size: 18px; margin-bottom: 50px; color: #c0d6f7; }
+    .portal-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; }
+    .card { background: #fff; color: #000; border-radius: 15px; padding: 30px; width: 300px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); transition: transform 0.3s, box-shadow 0.3s; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(0,0,0,0.4); }
+    .card-icon { width: 80px; height: 80px; margin: 0 auto 20px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #fff; }
+    .lecturer-icon { background: linear-gradient(to bottom right, #1e3c72, #2a5298); }
+    .student-icon { background: linear-gradient(to bottom right, #f0a500, #ffb347); }
+    .card h3 { font-size: 24px; margin-bottom: 10px; }
+    .card-divider { width: 60px; height: 4px; margin: 10px auto 20px; background-color: #1e3c72; border-radius: 2px; }
+    .student-divider { background-color: #f0a500; }
+    .card-buttons { display: flex; justify-content: center; gap: 15px; }
+    .card button { padding: 10px 20px; font-size: 16px; border-radius: 8px; border: none; cursor: pointer; transition: background 0.3s; }
+    .register-btn { background-color: #1e3c72; color: #fff; }
+    .register-btn.student { background-color: #f0a500; color: #fff; }
+    .register-btn:hover { opacity: 0.9; }
+    .login-btn { background-color: #fff; color: #1e3c72; border: 2px solid #1e3c72; }
+    .login-btn.student { background-color: #fff; color: #f0a500; border: 2px solid #f0a500; }
+    .login-btn:hover { opacity: 0.9; }
+    footer { margin-top: 80px; font-size: 14px; color: #c0d6f7; }
+    footer a { color: #fff; font-weight: bold; text-decoration: underline; }
+    @media (max-width: 700px) { .portal-cards { flex-direction: column; gap: 20px; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="inner-header"> <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 6L2 22l30 16 30-16L32 6zm0 10l24 13.333L32 42 8 29.333 32 16zM10 46v6l22 12 22-12v-6l-22 12-22-12z"/></svg>
+    </div>
+    <div>
+      <h1>LASU</h1>
+      <p>Lagos State University</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h2>Welcome to the Result Complaint Portal</h2>
+  <p>Access information, resources, and links for LASU Lecturers & Students</p>
+
+  <div class="portal-cards">
+    <div class="card">
+      <div class="card-icon lecturer-icon">&#128100;</div>
+      <h3>LECTURER PORTAL</h3>
+      <div class="card-divider"></div>
+      <div class="card-buttons">
+        <button class="register-btn" onclick="window.location.href='lecturerRegister.html'">Register</button>
+        <button class="login-btn" onclick="window.location.href='lecturerLogin.html'">Login</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-icon student-icon">&#128218;</div>
+      <h3>STUDENT PORTAL</h3>
+      <div class="card-divider student-divider"></div>
+      <div class="card-buttons">
+        <button class="register-btn student" onclick="window.location.href='studentRegister.html'">Register</button>
+        <button class="login-btn student" onclick="window.location.href='studentLogin.html'">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Having issues? Contact ICT Support at <a href="mailto:ict@lasu.edu.ng">ict@lasu.edu.ng</a>
+  </footer>
+</main>
+
+</body>
+</html>

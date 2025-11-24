@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Login | LASU Result Portal</title>
+<style>
+    /* Global & Body Styles - UPDATED BACKGROUND */
+    body { 
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+        /* Applying the requested gradient background */
+        background: linear-gradient(to bottom right, #fef3c7, #ffffff, #dbeafe); 
+        margin:0; 
+        padding:0; 
+        display:flex; 
+        justify-content:center; 
+        align-items:center; 
+        min-height:100vh; 
+    }
+    
+    /* Login Card Container */
+    .login-box { 
+        max-width:400px; 
+        width:90%; 
+        background:white; 
+        padding: 40px; 
+        border-radius:15px; 
+        box-shadow:0 10px 30px rgba(0,0,0,0.1); 
+        text-align: left;
+    }
+
+    /* Portal Header (Icon, Title, Subtitle) */
+    .portal-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .back-arrow {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background-color: #f5f5f5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-right: 20px;
+        cursor: pointer;
+        font-size: 20px;
+        color: #555;
+        border: 1px solid #ddd;
+    }
+    
+    /* ICON BOX - UPDATED COLOR */
+    .icon-box { 
+        width: 40px; 
+        height: 40px; 
+        background-color:#f59e0b; /* Requested button color */
+        border-radius: 8px; 
+        display:flex; 
+        justify-content:center; 
+        align-items:center; 
+        margin-right: 15px;
+        flex-shrink: 0;
+        box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3); /* Shadow adjusted to match new color */
+    }
+    .icon-box::after { content: "📖"; font-size: 22px; color: white; } /* Book icon placeholder */
+    
+    .text-group h1 { 
+        margin:0; 
+        font-size:20px; 
+        font-weight: 600;
+        color: #333;
+    }
+    .text-group p { 
+        margin:0; 
+        font-size:14px; 
+        color:#777;
+    }
+
+    /* Form Styles */
+    .form-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 25px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+    }
+    
+    label { 
+        display:block; 
+        margin-bottom:8px; 
+        font-weight: 500;
+        font-size: 14px;
+        color: #555;
+    }
+
+    input { 
+        width:100%; 
+        padding:12px; 
+        margin-bottom:20px; 
+        border-radius:8px; 
+        border:1px solid #ddd; 
+        font-size: 16px;
+        transition: border-color 0.2s;
+    }
+    /* INPUT FOCUS - UPDATED COLOR */
+    input:focus {
+        border-color: #f59e0b; /* Requested link/button color */
+        outline: none;
+        box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2);
+    }
+
+    .help-text {
+        font-size:12px; 
+        color:#888;
+        margin-top: -15px;
+        margin-bottom: 25px;
+        display: block;
+    }
+
+    /* Button Styles - UPDATED COLORS */
+    .login-btn { 
+        width:100%; 
+        padding:12px 20px;
+        background-color:#f59e0b; /* Requested button color */
+        color:white; 
+        border:none; 
+        cursor:pointer;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        transition: background-color 0.2s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+    }
+    .login-btn:hover { 
+        background-color:#d97706; /* Requested button hover color */
+    }
+    .login-icon {
+        width: 18px;
+        height: 18px;
+        transform: rotate(180deg);
+    }
+    .login-icon::after { content: "→"; font-weight: 900; } /* Arrow icon placeholder */
+
+    /* Footer & Links - UPDATED COLOR */
+    .register-link {
+        text-align:center; 
+        font-size:14px;
+        margin-top: 25px;
+    }
+    .register-link a { 
+        color:#f59e0b; /* Requested link color */
+        text-decoration:none; 
+        font-weight:600;
+        transition: color 0.2s;
+    }
+    .register-link a:hover {
+        color: #d97706; /* Adjusted hover color for consistency */
+    }
+    
+    /* Alert Styles */
+    .alert { 
+        background-color:#fee2e2; 
+        padding:10px; 
+        border-radius:5px; 
+        color:#b91c1c; 
+        margin-bottom:15px; 
+        border: 1px solid #fca5a5;
+    }
+</style>
+</head>
+<body>
+<div class="login-box">
+  
+  <div class="portal-header">
+    <div class="back-arrow" onclick="window.history.back()">&#8592;</div> 
+    <div class="icon-box"></div>
+    <div class="text-group">
+        <h1>Student Login</h1>
+        <p>LASU Result Portal</p>
+    </div>
+  </div>
+
+  <p class="form-title">Login to Your Account</p>
+
+  <div id="error" class="alert" style="display:none;"></div>
+  
+  <form id="loginForm">
+    
+    <label for="matric_number">Matric Number</label>
+    <input type="text" id="matric_number" required placeholder="e.g., 220591011">
+    
+    <label for="password">Password (Surname in CAPS)</label>
+    <input type="password" id="password" required placeholder="Enter your surname in CAPS">
+    <span class="help-text">Your password is your surname in capital letters</span>
+
+    <button type="submit" class="login-btn">
+        <span class="login-icon"></span>
+        Login
+    </button>
+    
+    <p class="register-link">Don't have an account? <a href="studentRegister.html">Register here</a></p>
+  </form>
+</div>
+
+<script>
+// The provided JS is not complete, so I've completed the API call structure for functionality.
+
+const form = document.getElementById("loginForm");
+const errorDiv = document.getElementById("error");
+
+// Simple function to display errors
+const displayError = (message) => {
+    errorDiv.textContent = message;
+    errorDiv.style.display = "block";
+};
+
+// Function to handle showing a modal (as referenced in original JS)
+const showModal = (title, message) => {
+    alert(`${title}: ${message}`); 
+    errorDiv.style.display = "none";
+};
+
+form.addEventListener("submit", async function(e){
+  e.preventDefault();
+  errorDiv.style.display = "none";
+
+  const matric = document.getElementById("matric_number").value.trim();
+  const password = document.getElementById("password").value.trim();
+  
+  if (!matric || !password) {
+    displayError("Please enter your Matric Number and Password.");
+    return;
+  }
+
+  try {
+    const response = await fetch('/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({ matric_number: matric, password: password })
+    });
+
+    const result = await response.json();
+
+    if (response.ok && result.success) {
+    
+      localStorage.setItem("authToken", result.token);
+
+      // Save user object for dashboard display
+      localStorage.setItem("lasuPortalUser", JSON.stringify(result.user));
+
+      alert("Login successful! Redirecting to dashboard...");
+
+      window.location.href = "/studentDashboard.html";
+    } else {
+      showModal('Login Failed', result.message || "Login failed. Please check your credentials.");
+    }
+
+  } catch (error) {
+    console.error('Error during login:', error);
+    showModal('Network Error', 'Could not connect to the server. Please check your network connection.');
+  }
+});
+</script>
+
+</body>
+</html>

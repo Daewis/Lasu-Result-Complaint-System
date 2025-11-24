@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submit Complaint | LASU Portal</title>
+<style>
+  /* Base Styles */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(to bottom right, #e0f2fe, #ffffff, #fff7ed); /* Light blue/amber gradient */
+    margin: 0;
+    padding: 0;
+    color: #333;
+  }
+  
+  /* Layout */
+  .container {
+    max-width: 800px; /* Wider container for this form */
+    margin: 40px auto;
+    padding: 0;
+  }
+
+  /* Header */
+  .page-header {
+    margin-bottom: 25px;
+  }
+  .page-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e3c72; /* Dark Blue */
+  }
+  .page-header p {
+    font-size: 16px;
+    color: #555;
+    margin-top: 5px;
+  }
+
+  /* Card Styles */
+  .card {
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    overflow: hidden; /* To keep header inside */
+  }
+  .card-header {
+    background: linear-gradient(to right, #f0f5ff, #ffffff);
+    padding: 20px 25px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .card-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1e3c72;
+  }
+  .card-content {
+    padding: 25px;
+  }
+
+  /* Form Element Styles */
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    font-size: 14px;
+    color: #555;
+  }
+  input[type="text"],
+  input[type="file"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]:focus,
+  select:focus,
+  textarea:focus {
+    border-color: #2563eb; /* Blue focus color */
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+  }
+  textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+  
+  /* Custom File Input */
+  .file-upload-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .file-upload-wrapper input[type="file"] {
+    /* Hide default input */
+    opacity: 0;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    cursor: pointer;
+  }
+  .file-upload-button {
+    flex-grow: 1;
+    text-align: left;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #f9fafb;
+    color: #555;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .file-upload-wrapper:hover .file-upload-button {
+    border-color: #2563eb;
+  }
+  .file-upload-wrapper .icon {
+    width: 20px;
+    height: 20px;
+    color: #555;
+  }
+  .file-upload-wrapper .spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #e5e7eb;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  .file-feedback {
+    font-size: 12px;
+    color: #555;
+    margin-top: -10px;
+    margin-bottom: 20px;
+  }
+  .file-feedback .icon {
+    width: 14px;
+    height: 14px;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+  .file-feedback .text-success { color: #059669; }
+  .file-feedback .text-processing { color: #2563eb; }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Button Styles */
+  .button-group {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    padding-top: 25px;
+    border-top: 1px solid #e5e7eb;
+  }
+  button {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    transition: background-color 0.2s, opacity 0.2s;
+  }
+  .btn-primary {
+    background-color: #2563eb; /* Blue button */
+    color: white;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: #1d4ed8;
+  }
+  .btn-outline {
+    background-color: #ffffff;
+    color: #333;
+    border: 1px solid #ddd;
+  }
+  .btn-outline:hover:not(:disabled) {
+    background-color: #f9fafb;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Alert Styles */
+  .alert {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    font-size: 14px;
+  }
+  .alert svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .alert-info {
+    background-color: #eff6ff; /* Light blue */
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+  }
+  .alert-warning {
+    background-color: #fffbeb; /* Light yellow */
+    border: 1px solid #fde68a;
+    color: #92400e;
+  }
+  .alert-danger {
+    background-color: #fef2f2; /* Light red */
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+  }
+  .alert-success {
+    background-color: #f0fdf4; /* Light green */
+    border: 1px solid #bbf7d0;
+    color: #15803d;
+  }
+  .alert-description {
+    display: block;
+    margin-top: 5px;
+    font-size: 13px;
+    color: #555;
+  }
+  
+  /* Grid Layout */
+  .grid { display: grid; gap: 20px; }
+  @media (min-width: 768px) {
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Utility */
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  
+  <div class="page-header">
+    <h1>Submit Result Complaint</h1>
+    <p>Fill out the form below to submit your complaint</p>
+  </div>
+
+  <!-- Portal Status Alerts -->
+  <div id="portal-alert-container">
+    <div id="alert-portal-closed" class="alert alert-danger hidden">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      <div>
+        <strong>Portal is Closed:</strong> The complaint submission period is not currently active.
+        <span id="portal-timing-info" class="alert-description"></span>
+        <span id="portal-announcement-closed" class="alert-description" style="margin-top: 8px;"></span>
+      </div>
+    </div>
+    <div id="alert-portal-announcement" class="alert alert-info hidden">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+      <span id="portal-announcement-open"></span>
+    </div>
+  </div>
+
+  <!-- General Error Alert -->
+  <div id="form-error" class="alert alert-danger hidden"></div>
+  <!-- General Success Alert -->
+  <div id="form-success" class="alert alert-success hidden"></div>
+
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Complaint Details</h2>
+    </div>
+    
+    <div class="card-content">
+      <form id="complaintForm" class="space-y-6">
+        
+        <div class="grid grid-2">
+          <div>
+            <label for="session">Academic Session *</label>
+            <input type="text" id="session" placeholder="e.g., 2023/2024" required>
+          </div>
+          <div>
+            <label for="semester">Semester *</label>
+            <select id="semester" required>
+              <option value="">Select semester</option>
+              <option value="Harmattan">Harmattan</option>
+              <option value="Rain">Rain</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div>
+            <label for="course_code">Course Code *</label>
+            <input type="text" id="course_code" placeholder="e.g., CSC 401" required>
+          </div>
+          <div>
+            <label for="course_title">Course Title *</label>
+            <input type="text" id="course_title" placeholder="e.g., Database Systems" required>
+          </div>
+        </div>
+
+        <div>
+          <label for="complaint_type">Complaint Type *</label>
+          <select id="complaint_type" required>
+            <option value="">Select complaint type</option>
+            <option value="Missing Result">Missing Result</option>
+            <option value="Incorrect Score">Incorrect Score</option>
+            <option value="Wrong Grade">Wrong Grade</option>
+            <option value="Result Not Uploaded">Result Not Uploaded</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="complaint_details">Detailed Explanation *</label>
+          <textarea id="complaint_details" placeholder="Please provide a detailed explanation of your complaint..." rows="6" required></textarea>
+        </div>
+
+        <div class="grid grid-2">
+          <!-- Result File Upload -->
+          <div>
+            <label for="result_file">Upload Result (PDF) *</label>
+            <div class="file-upload-wrapper">
+              <input type="file" id="result_file" accept=".pdf" required>
+              <div class="file-upload-button" id="result-file-label">Choose file...</div>
+              <div id="result-file-icon-container">
+                 <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              </div>
+            </div>
+            <div id="result-file-feedback" class="file-feedback hidden"></div>
+          </div>
+          
+          <!-- Signature File Upload -->
+          <div>
+            <label for="signature_file">Upload Signature (Image) *</label>
+            <div class="file-upload-wrapper">
+              <input type="file" id="signature_file" accept="image/*" required>
+              <div class="file-upload-button" id="signature-file-label">Choose file...</div>
+              <div id="signature-file-icon-container">
+                 <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+              </div>
+            </div>
+            <div id="signature-file-feedback" class="file-feedback hidden"></div>
+          </div>
+        </div>
+        
+        <!-- Extracted CGPA Alert -->
+        <div id="cgpa-alert" class="alert alert-info hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+          <div id="cgpa-alert-text"></div>
+        </div>
+
+        <!-- Button Group -->
+        <div class="button-group">
+          <button type="button" id="cancelButton" class="btn-outline">Cancel</button>
+          <button type="submit" id="submitButton" class="btn-primary">Submit Complaint</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Mock 'format' function from date-fns (basic version)
+function formatDate(date) {
+    return date.toLocaleString('en-US', { 
+        month: 'short', 
+        day: 'numeric', 
+        year: 'numeric', 
+        hour: 'numeric', 
+        minute: 'numeric', 
+        hour12: true 
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    
+    // --- 1. DOM Elements ---
+    const form = document.getElementById("complaintForm");
+    const cancelButton = document.getElementById("cancelButton");
+    const submitButton = document.getElementById("submitButton");
+
+    // Alerts
+    const portalAlertClosed = document.getElementById("alert-portal-closed");
+    const portalTimingInfo = document.getElementById("portal-timing-info");
+    const portalAnnouncementClosed = document.getElementById("portal-announcement-closed");
+    const portalAlertOpen = document.getElementById("alert-portal-announcement");
+    const portalAnnouncementOpen = document.getElementById("portal-announcement-open");
+    const formError = document.getElementById("form-error");
+    const formSuccess = document.getElementById("form-success");
+    const cgpaAlert = document.getElementById("cgpa-alert");
+    const cgpaAlertText = document.getElementById("cgpa-alert-text");
+
+    // File Inputs
+    const resultFileInput = document.getElementById("result_file");
+    const resultFileLabel = document.getElementById("result-file-label");
+    const resultFileIcon = document.getElementById("result-file-icon-container");
+    const resultFileFeedback = document.getElementById("result-file-feedback");
+    
+    const signatureFileInput = document.getElementById("signature_file");
+    const signatureFileLabel = document.getElementById("signature-file-label");
+    const signatureFileIcon = document.getElementById("signature-file-icon-container");
+    const signatureFileFeedback = document.getElementById("signature-file-feedback");
+
+    // State
+    let user = null;
+    let isSubmitting = false;
+    let isExtractingCGPA = false;
+    let extractedCGPA = null;
+    let isPortalClosed = false;
+
+    // --- 2. Mock Portal Settings ---
+    // Change this object to test different scenarios
+    const mockPortalSettings = {
+        is_portal_open: true,
+        // opening_date: new Date('2025-11-01T09:00:00'),
+        // closing_date: new Date('2025-11-30T17:00:00'),
+        opening_date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5), // 5 days ago
+        closing_date: new Date(Date.now() + 1000 * 60 * 60 * 24 * 10), // 10 days from now
+        announcement_message: "Please ensure all submissions are accurate."
+    };
+
+    // --- 3. Utility Functions ---
+    const showMessage = (element, message, type = 'danger') => {
+        element.textContent = message;
+        element.className = `alert alert-${type}`;
+        element.classList.remove("hidden");
+    };
+    const hideMessage = (element) => {
+        element.classList.add("hidden");
+    };
+    
+    const setFormDisabled = (disabled) => {
+        isSubmitting = disabled;
+        submitButton.disabled = disabled;
+        cancelButton.disabled = disabled;
+        
+        if (disabled) {
+            submitButton.textContent = "Processing...";
+        } else {
+            submitButton.textContent = "Submit Complaint";
+        }
+    };
+    
+    const checkAuth = () => {
+        try {
+            const storedUser = localStorage.getItem("lasuPortalUser");
+            if (!storedUser) {
+                // window.location.href = 'welcome.html';
+                console.error("Auth check failed: User not found in localStorage. Redirecting to welcome.html");
+                showMessage(formError, "You are not logged in. Redirecting...");
+                return false;
+            }
+            user = JSON.parse(storedUser);
+            if (user.role !== "student") {
+                // window.location.href = 'welcome.html';
+                console.error("Auth check failed: User is not a student. Redirecting to welcome.html");
+                showMessage(formError, "You are not authorized. Redirecting...");
+                return false;
+            }
+            return true;
+        } catch (error) {
+            console.error("Auth check error:", error);
+            // window.location.href = 'welcome.html';
+            return false;
+        }
+    };
+
+    const checkPortalStatus = () => {
+        const now = new Date();
+        const openingDate = new Date(mockPortalSettings.opening_date);
+        const closingDate = new Date(mockPortalSettings.closing_date);
+
+        isPortalClosed = !mockPortalSettings.is_portal_open || now < openingDate || now > closingDate;
+
+        if (isPortalClosed) {
+            let timingMessage = "";
+            if (now < openingDate) {
+                timingMessage = `Portal opens on ${formatDate(openingDate)}.`;
+            } else if (now > closingDate) {
+                timingMessage = "The submission period has ended.";
+            }
+            portalTimingInfo.textContent = timingMessage;
+            
+            if(mockPortalSettings.announcement_message) {
+                portalAnnouncementClosed.textContent = mockPortalSettings.announcement_message;
+            }
+            
+            portalAlertClosed.classList.remove("hidden");
+            portalAlertOpen.classList.add("hidden");
+            submitButton.disabled = true;
+        } else {
+            if(mockPortalSettings.announcement_message) {
+                portalAnnouncementOpen.textContent = mockPortalSettings.announcement_message;
+                portalAlertOpen.classList.remove("hidden");
+            }
+            portalAlertClosed.classList.add("hidden");
+            submitButton.disabled = false;
+        }
+    };
+    
+    // --- 4. Event Handlers ---
+
+    // Cancel Button
+    cancelButton.addEventListener("click", () => {
+        // window.location.href = 'studentDashboard.html';
+        console.log("Redirecting to studentDashboard.html (simulated)...");
+    });
+
+    // File Input: Result (PDF)
+    resultFileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) {
+            resultFileLabel.textContent = "Choose file...";
+            return;
+        }
+
+        if (file.type !== "application/pdf") {
+            showMessage(formError, "Please upload a PDF file for the result.");
+            resultFileInput.value = ""; // Clear the invalid file
+            return;
+        }
+        
+        hideMessage(formError);
+        resultFileLabel.textContent = file.name;
+        resultFileIcon.innerHTML = `<div class="spinner"></div>`;
+        resultFileFeedback.textContent = "Extracting CGPA from PDF...";
+        resultFileFeedback.className = "file-feedback text-processing";
+        resultFileFeedback.classList.remove("hidden");
+        
+        isExtractingCGPA = true;
+        setFormDisabled(true);
+
+        // --- Mock CGPA Extraction ---
+        setTimeout(() => {
+            const mockCGPA = (Math.random() * 2) + 2.5; // Random CGPA between 2.5 and 4.5
+            extractedCGPA = parseFloat(mockCGPA.toFixed(2));
+            
+            resultFileIcon.innerHTML = `<svg class="icon" style="color: #059669;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>`;
+            resultFileFeedback.textContent = `✓ CGPA extracted: ${extractedCGPA.toFixed(2)}`;
+            resultFileFeedback.className = "file-feedback text-success";
+
+            cgpaAlertText.innerHTML = `Your CGPA has been automatically extracted as <strong>${extractedCGPA.toFixed(2)}</strong>.`;
+            cgpaAlert.classList.remove("hidden");
+            
+            isExtractingCGPA = false;
+            setFormDisabled(false);
+            if (isPortalClosed) submitButton.disabled = true; // Re-apply portal check
+
+        }, 2500); // Simulate 2.5 second API call
+    });
+
+    // File Input: Signature (Image)
+    signatureFileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) {
+            signatureFileLabel.textContent = "Choose file...";
+            return;
+        }
+        
+        if (!file.type.startsWith("image/")) {
+            showMessage(formError, "Please upload an image file for the signature.");
+            signatureFileInput.value = ""; // Clear the invalid file
+            return;
+        }
+        
+        hideMessage(formError);
+        signatureFileLabel.textContent = file.name;
+        signatureFileIcon.innerHTML = `<svg class="icon" style="color: #059669;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>`;
+        signatureFileFeedback.textContent = file.name;
+        signatureFileFeedback.className = "file-feedback text-success";
+        signatureFileFeedback.classList.remove("hidden");
+    });
+
+    // Form Submission
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hideMessage(formError);
+        hideMessage(formSuccess);
+        
+        if (isExtractingCGPA) {
+            showMessage(formError, "Please wait for CGPA extraction to complete.");
+            return;
+        }
+        if (!resultFileInput.files[0] || !signatureFileInput.files[0]) {
+            showMessage(formError, "Please upload both the result PDF and signature image.");
+            return;
+        }
+        
+        setFormDisabled(true);
+
+        const formData = {
+            session: document.getElementById("session").value,
+            semester: document.getElementById("semester").value,
+            course_code: document.getElementById("course_code").value,
+            course_title: document.getElementById("course_title").value,
+            complaint_type: document.getElementById("complaint_type").value,
+            complaint_details: document.getElementById("complaint_details").value,
+            student_id: user.id,
+            student_cgpa: extractedCGPA || user.cgpa || 0,
+            // In a real app, you'd handle file objects differently (e.g., FormData)
+        };
+
+        // --- Mock API Submission ---
+        console.log("Submitting complaint...", formData);
+        
+        setTimeout(() => {
+            // Mock success
+            setFormDisabled(false);
+            showMessage(formSuccess, "Complaint submitted successfully! Redirecting to dashboard...", "success");
+            
+            setTimeout(() => {
+                // window.location.href = 'studentDashboard.html';
+                console.log("Redirecting to studentDashboard.html (simulated)...");
+            }, 2000);
+
+            // Mock Failure Example:
+            // setFormDisabled(false);
+            // showMessage(formError, "Failed to submit complaint. Please try again.");
+            
+        }, 2000); // Simulate 2 second API call
+    });
+
+    // --- 5. Initial Page Load Logic ---
+    if (checkAuth()) {
+        checkPortalStatus();
+    }
+});
+</script>
+
+</body>
+</html>

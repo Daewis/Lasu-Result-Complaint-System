@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Portal Settings</title>
+  <style>
+    body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: linear-gradient(to bottom right, #eef3ff, #fff, #fff7e6);
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 30px;
+}
+
+header h1 {
+  font-size: 32px;
+  margin-bottom: 5px;
+}
+
+header p {
+  color: #555;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin-top: 25px;
+}
+
+.card-header {
+  padding: 16px;
+  border-bottom: 1px solid #eee;
+  background: #faf5ff;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+/* Toggle switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 24px;
+}
+
+.switch input { display: none; }
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  background-color: #ccc;
+  border-radius: 24px;
+  width: 100%;
+  height: 100%;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  border-radius: 50%;
+  transition: .4s;
+}
+
+input:checked + .slider {
+  background-color: purple;
+}
+
+input:checked + .slider:before {
+  transform: translateX(24px);
+}
+
+.toggle-box {
+  background: #f8f8f8;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.label {
+  font-weight: bold;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.hint {
+  color: gray;
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.alert {
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+.alert.info {
+  background: #fff8e6;
+  border-left: 4px solid orange;
+}
+
+.alert.success {
+  background: #e8ffef;
+  border-left: 4px solid #28a745;
+}
+
+.alert.error {
+  background: #ffe8e8;
+  border-left: 4px solid red;
+}
+
+.hidden {
+  display: none;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.btn-primary {
+  background: purple;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-outline {
+  padding: 10px 20px;
+  border: 1px solid gray;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>Portal Settings</h1>
+      <p>Configure when students can submit complaints</p>
+    </header>
+
+    <!-- Status Message -->
+    <div id="statusBox" class="alert hidden"></div>
+
+    <!-- MAIN CARD -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Configure Submission Period</h2>
+      </div>
+
+      <div class="card-body">
+        <form id="settingsForm">
+
+          <!-- PORTAL ENABLE -->
+          <div class="toggle-box">
+            <div>
+              <label class="label">Enable Portal</label>
+              <p class="desc">Allow students to submit complaints during the set timeframe</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="is_portal_open">
+              <span class="slider round"></span>
+            </label>
+          </div>
+
+          <!-- DATE INPUTS -->
+          <div class="grid">
+            <div>
+              <label class="label">Opening Date & Time *</label>
+              <input type="datetime-local" id="opening_date" required>
+              <p class="hint">When the portal starts accepting complaints</p>
+            </div>
+
+            <div>
+              <label class="label">Closing Date & Time *</label>
+              <input type="datetime-local" id="closing_date" required>
+              <p class="hint">When the portal stops accepting complaints</p>
+            </div>
+          </div>
+
+          <!-- ANNOUNCEMENT MESSAGE -->
+          <div>
+            <label class="label">Announcement Message (Optional)</label>
+            <textarea id="announcement_message" rows="4" placeholder="Enter a message..."></textarea>
+            <p class="hint">Displayed on the student dashboard</p>
+          </div>
+
+          <!-- Important Notice -->
+          <div class="alert info">
+            <strong>Important:</strong> Students will only be able to submit complaints if:
+            <ul>
+              <li>The portal is enabled</li>
+              <li>The current date/time is within the opening & closing period</li>
+            </ul>
+          </div>
+
+          <!-- FOOTER BUTTONS -->
+          <div class="form-actions">
+            <button type="button" id="cancelBtn" class="btn-outline">Cancel</button>
+            <button type="submit" class="btn-primary" id="saveBtn">Save Settings</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <!-- CURRENT CONFIG -->
+    <div id="currentConfig" class="card hidden">
+      <div class="card-header">
+        <h2>Current Configuration</h2>
+      </div>
+
+      <div class="card-body">
+        <div class="config-grid">
+          <div>
+            <p class="hint">Opening Date</p>
+            <p id="conf_opening"></p>
+          </div>
+          <div>
+            <p class="hint">Closing Date</p>
+            <p id="conf_closing"></p>
+          </div>
+          <div>
+            <p class="hint">Department</p>
+            <p id="conf_department"></p>
+          </div>
+          <div>
+            <p class="hint">Last Updated</p>
+            <p id="conf_updated"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const token = localStorage.getItem("lasuPortalToken");
+let currentUser = null;
+
+// Redirect if not logged in
+if (!token) {
+  window.location.href = "welcome.html";
+}
+
+// Load user data
+try {
+  currentUser = JSON.parse(localStorage.getItem("lasuPortalUser"));
+  if (!currentUser || currentUser.userType !== "lecturer" || currentUser.role_type !== "level_adviser") {
+    window.location.href = "staff-dashboard.html";
+  }
+} catch {
+  window.location.href = "welcome.html";
+}
+
+const apiURL = "/api/portal-settings";
+
+// UI elements
+const statusBox = document.getElementById("statusBox");
+const form = document.getElementById("settingsForm");
+
+async function loadSettings() {
+  const res = await fetch(`${apiURL}/${currentUser.department}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+  if (!res.ok) return;
+
+  const data = await res.json();
+
+  if (!data) return;
+
+  // Fill form with data
+  document.getElementById("is_portal_open").checked = data.is_portal_open;
+  document.getElementById("opening_date").value = data.opening_date?.slice(0, 16) || "";
+  document.getElementById("closing_date").value = data.closing_date?.slice(0, 16) || "";
+  document.getElementById("announcement_message").value = data.announcement_message || "";
+
+  // Show current config
+  document.getElementById("currentConfig").classList.remove("hidden");
+  document.getElementById("conf_opening").innerText = new Date(data.opening_date).toLocaleString();
+  document.getElementById("conf_closing").innerText = new Date(data.closing_date).toLocaleString();
+  document.getElementById("conf_department").innerText = data.department;
+  document.getElementById("conf_updated").innerText = new Date(data.updated_date).toLocaleDateString();
+
+  // Update top status
+  const now = new Date();
+  const open = new Date(data.opening_date);
+  const close = new Date(data.closing_date);
+
+  if (data.is_portal_open && now >= open && now <= close) {
+    statusBox.className = "alert success";
+    statusBox.innerText = `Portal is currently OPEN until ${close.toLocaleString()}`;
+  } else {
+    statusBox.className = "alert error";
+    statusBox.innerText = "Portal is currently CLOSED";
+  }
+
+  statusBox.classList.remove("hidden");
+}
+
+loadSettings();
+
+// SAVE SETTINGS
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const payload = {
+    is_portal_open: document.getElementById("is_portal_open").checked,
+    opening_date: document.getElementById("opening_date").value,
+    closing_date: document.getElementById("closing_date").value,
+    announcement_message: document.getElementById("announcement_message").value,
+    department: currentUser.department,
+    level_adviser_id: currentUser.id
+  };
+
+  const res = await fetch(apiURL, {
+    method: "POST",
+    headers: { 
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}` 
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) {
+    alert("Failed to save settings.");
+    return;
+  }
+
+  alert("Settings saved successfully!");
+  loadSettings();
+});
+
+// Cancel button
+document.getElementById("cancelBtn").onclick = () => {
+  window.location.href = "staff-dashboard.html";
+};
+
+  </script>
+</body>
+</html>

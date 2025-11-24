@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Notifications</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom right, #ebf4ff, #fff, #fff7e6);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+    color: #111;
+  }
+
+  .sub {
+    color: #666;
+    margin-bottom: 25px;
+  }
+
+  .card {
+    background: white;
+    padding: 18px;
+    border: 1px solid #e4e4e4;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .card:hover {
+    box-shadow: 0 4px 10px rgba(0,0,0,0.07);
+  }
+
+  .card.unread {
+    border-left: 4px solid #2563eb;
+    background: #f8fbff;
+  }
+
+  .flex {
+    display: flex;
+    gap: 14px;
+  }
+
+  .icon-box {
+    padding: 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .notif-title {
+    font-weight: bold;
+    margin-bottom: 2px;
+  }
+
+  .notif-msg {
+    color: #444;
+    margin-bottom: 10px;
+  }
+
+  .time {
+    font-size: 12px;
+    color: #777;
+  }
+
+  .badge-new {
+    background: #2563eb;
+    color: white;
+    padding: 3px 6px;
+    font-size: 11px;
+    border-radius: 4px;
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: #c53030;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .delete-btn:hover {
+    background: #ffecec;
+  }
+
+  /* Empty state */
+  .empty-card {
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #eee;
+  }
+
+  .empty-icon {
+    width: 70px;
+    height: 70px;
+    margin: auto;
+    opacity: 0.3;
+  }
+
+  /* Loading skeletons */
+  .skeleton {
+    width: 100%;
+    height: 90px;
+    background: linear-gradient(90deg, #eee, #f6f6f6, #eee);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background-size: 200%;
+    animation: pulse 1.4s infinite;
+  }
+
+  @keyframes pulse {
+    0% { background-position: -200px 0 }
+    100% { background-position: 200px 0 }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Notifications</h1>
+  <p class="sub">Stay updated on your complaint status</p>
+
+  <div id="notifArea"></div>
+</div>
+
+<script>
+// ------------------------------
+// JWT AUTH CHECK
+// ------------------------------
+const token = localStorage.getItem("lasu_token");
+const user = JSON.parse(localStorage.getItem("lasuPortalUser") || "{}");
+
+if (!token || !user?.id) {
+  window.location.href = "welcome.html";
+}
+
+// ------------------------------
+// API CONFIG
+// ------------------------------
+const API_BASE = "http://localhost:5000";   // update if needed
+
+// ------------------------------
+// INIT PAGE
+// ------------------------------
+loadNotifications();
+
+function showSkeletons() {
+  const area = document.getElementById("notifArea");
+  area.innerHTML = "";
+  for (let i = 0; i < 4; i++) {
+    area.innerHTML += `<div class="skeleton"></div>`;
+  }
+}
+
+async function loadNotifications() {
+  showSkeletons();
+
+  try {
+    const res = await fetch(`${API_BASE}/notifications/user/${user.id}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+
+    const data = await res.json();
+    renderNotifications(data.notifications || []);
+  } 
+  catch (err) {
+    console.error(err);
+  }
+}
+
+// ICONS (SVG)
+const icons = {
+  approved: `<svg width="20" height="20" fill="#166534"><path d="M10 2a8 8 0 1 0 .001 16.001A8 8 0 0 0 10 2zm3.7 6.3-4.2 4.2a1 1 0 0 1-1.4 0L6.3 10.7a1 1 0 1 1 1.4-1.4l1 1 3.5-3.5a1 1 0 0 1 1.4 1.4z"/></svg>`,
+  rejected: `<svg width="20" height="20" fill="#b91c1c"><path d="M10 2a8 8 0 1 0 0 16a8 8 0 0 0 0-16zm3 10.59L12.59 13L10 10.41L7.41 13L7 12.59L9.59 10L7 7.41L7.41 7L10 9.59L12.59 7L13 7.41L10.41 10L13 12.59z"/></svg>`,
+  escalated: `<svg width="20" height="20" fill="#1d4ed8"><path d="M10 2a8 8 0 1 0 .001 16.001A8 8 0 0 0 10 2zm-.5 4h1v5h4v1h-5v-6z"/></svg>`,
+  resolved: `<svg width="20" height="20" fill="#15803d"><path d="M10 2a8 8 0 1 0 .001 16.001A8 8 0 0 0 10 2zm3.7 6.3-4.2 4.2a1 1 0 0 1-1.4 0L6.3 10.7a1 1 0 1 1 1.4-1.4l1 1 3.5-3.5a1 1 0 0 1 1.4 1.4z"/></svg>`,
+  new: `<svg width="20" height="20" fill="#6b21a8"><path d="M10 2a8 8 0 1 0 .001 16.001A8 8 0 0 0 10 2zM9 5h2v6H9V5zm0 8h2v2H9v-2z"/></svg>`,
+  info: `<svg width="20" height="20" fill="#444"><circle cx="10" cy="10" r="8"/></svg>`
+};
+
+// ------------------------------
+// RENDER NOTIFICATIONS
+// ------------------------------
+function renderNotifications(list) {
+  const area = document.getElementById("notifArea");
+  area.innerHTML = "";
+
+  if (list.length === 0) {
+    area.innerHTML = `
+      <div class="empty-card">
+        <div class="empty-icon">🔔</div>
+        <h3>No Notifications</h3>
+        <p>You don't have any notifications yet.</p>
+      </div>
+    `;
+    return;
+  }
+
+  list.forEach(n => {
+    const icon = icons[n.notification_type] || icons.info;
+
+    const card = document.createElement("div");
+    card.className = "card " + (!n.is_read ? "unread" : "");
+
+    card.innerHTML = `
+      <div class="flex">
+        <div class="icon-box" style="background:#f1f5f9;">
+          ${icon}
+        </div>
+
+        <div style="flex:1;">
+          <div class="flex" style="justify-content:space-between;">
+            <div class="notif-title">${n.title}</div>
+            ${!n.is_read ? `<span class="badge-new">New</span>` : ""}
+          </div>
+          <div class="notif-msg">${n.message}</div>
+
+          <div class="flex" style="justify-content:space-between;align-items:center;">
+            <span class="time">${new Date(n.created_date).toLocaleString()}</span>
+
+            <button class="delete-btn" onclick="deleteNotification(event, ${n.id})">
+              🗑️
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    card.addEventListener("click", () => markAsRead(n.id, n.is_read));
+
+    area.appendChild(card);
+  });
+}
+
+// ------------------------------
+// MARK AS READ
+// ------------------------------
+async function markAsRead(id, isRead) {
+  if (isRead) return;
+
+  await fetch(`${API_BASE}/notifications/mark-read/${id}`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+  loadNotifications();
+}
+
+// ------------------------------
+// DELETE NOTIFICATION
+// ------------------------------
+async function deleteNotification(e, id) {
+  e.stopPropagation();
+
+  await fetch(`${API_BASE}/notifications/delete/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+  loadNotifications();
+}
+</script>
+
+</body>
+</html>

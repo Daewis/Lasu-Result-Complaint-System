@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>My Complaints — LASU Result Portal</title>
+<style>
+  /* Basic layout & palette */
+  :root{
+    --bg1: #f8fafc; /* pale background */
+    --accent-blue: #375bff;
+    --accent-amber: #d97706;
+    --card-bg: #ffffff;
+    --muted: #6b7280;
+    --shadow: 0 6px 18px rgba(16,24,40,0.06);
+    --glass: linear-gradient(180deg, rgba(99,102,241,0.06), rgba(253,230,138,0.04));
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    margin:0;
+    background: linear-gradient(180deg,#f3f7ff 0%, #fffaf0 100%);
+    color: #0f172a;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+  }
+
+  .wrap{max-width:1100px;margin:32px auto;padding:0 20px;}
+
+  /* Header */
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+  .page-header .title{font-size:28px;font-weight:700;margin-bottom:4px;}
+  .page-header p{color:var(--muted);margin:0;font-size:14px}
+
+  /* Stats tiles */
+  .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;}
+  @media(min-width:768px){ .stats-grid{grid-template-columns:repeat(4,1fr);} }
+
+  .stat{
+    background:var(--card-bg);
+    border-radius:10px;
+    padding:18px;
+    box-shadow:var(--shadow);
+    min-height:72px;
+  }
+  .stat p{margin:0;color:var(--muted);font-size:13px}
+  .stat .value{font-size:20px;font-weight:700;margin-top:6px}
+
+  /* search / filter card */
+  .controls{background:var(--card-bg);padding:16px;border-radius:12px;box-shadow:var(--shadow);margin-bottom:18px;display:flex;flex-direction:column;gap:12px}
+  @media(min-width:800px){ .controls{flex-direction:row;align-items:center} }
+  .search-wrap{position:relative;flex:1}
+  .search-wrap input{
+    width:100%;padding:12px 14px 12px 40px;border-radius:8px;border:1px solid #e6e9ef;background:white;font-size:14px;
+  }
+  .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9aa3b2;font-size:16px}
+
+  .select{width:220px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .badge{
+    border-radius:999px;padding:6px 10px;font-size:13px;background:#fff;border:1px solid #eef2f7;color:var(--muted)
+  }
+  .badge.warn{background:#fff7ed;border-color:#fbe6c8;color:#b45309}
+  .badge.red{background:#fff1f2;border-color:#ffdadf;color:#b91c1c}
+
+  /* complaint list */
+  .list{margin-top:14px;display:flex;flex-direction:column;gap:14px}
+  .card{
+    background:var(--card-bg);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:var(--shadow);
+    border:1px solid #eef2f7;
+    display:flex;
+    gap:18px;
+    align-items:flex-start;
+  }
+  .card .left{flex:1}
+  .course-line{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .course-title{font-weight:700}
+  .small-icon{width:36px;height:36px;border-radius:8px;background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;color:#475569;font-size:18px}
+
+  /* badges inline */
+  .pill{display:inline-block;padding:6px 8px;border-radius:8px;font-size:12px;border:1px solid transparent}
+  .pill.status-pending{background:#fffbeb;color:#92400e;border-color:#fde68a}
+  .pill.status-hod{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
+  .pill.status-dean{background:#f5f3ff;color:#5b21b6;border-color:#e9d5ff}
+  .pill.status-ict{background:#eef2ff;color:#3730a3;border-color:#dbeafe}
+  .pill.status-resolved{background:#ecfdf5;color:#166534;border-color:#bbf7d0}
+  .pill.status-rejected{background:#fff1f2;color:#991b1b;border-color:#fecaca}
+
+  .meta{margin-top:8px;color:var(--muted);font-size:13px}
+  .complaint-text{color:#334155;margin-top:8px}
+
+  .card-actions{display:flex;flex-direction:column;gap:8px}
+  .btn{padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+  .btn.ghost{background:transparent;border:1px solid #e6e9ef;color:var(--muted)}
+  .btn.primary{background:var(--accent-blue);color:#fff}
+
+  /* empty state */
+  .empty{
+    padding:48px;border-radius:12px;text-align:center;background:var(--card-bg);box-shadow:var(--shadow);
+  }
+  .empty h3{margin-bottom:8px}
+  .small-muted{color:var(--muted);font-size:14px}
+
+  /* responsiveness */
+  @media(max-width:720px){
+    .page-header{flex-direction:column;align-items:flex-start;gap:8px}
+    .card{flex-direction:column}
+    .card-actions{flex-direction:row}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app">
+  <div class="page-header">
+    <div>
+      <div class="title">My Complaints</div>
+      <p>View and track all your submitted complaints</p>
+    </div>
+    <div>
+      <button id="newComplaintBtn" class="btn primary">+ New Complaint</button>
+    </div>
+  </div>
+
+  <!-- stats -->
+  <div class="stats-grid" id="stats">
+    <div class="stat"><p>Total</p><div class="value" id="stat-total">0</div></div>
+    <div class="stat" style="background:linear-gradient(0deg,#fffaf0,#fffbeb)"><p style="color:#b45309">Pending</p><div class="value" id="stat-pending">0</div></div>
+    <div class="stat" style="background:linear-gradient(0deg,#f0fff4,#ecfdf5)"><p style="color:#166534">Resolved</p><div class="value" id="stat-resolved">0</div></div>
+    <div class="stat" style="background:linear-gradient(0deg,#fff5f5,#fff1f2)"><p style="color:#991b1b">Rejected</p><div class="value" id="stat-rejected">0</div></div>
+  </div>
+
+  <!-- search & filters -->
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" placeholder="Search by course code, title, or type..." />
+    </div>
+
+    <div style="display:flex;gap:12px;align-items:center;">
+      <select id="statusSelect" class="select">
+        <option value="all">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="resolved">Resolved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+      <div class="badges" id="badgesWrap">
+        <div class="badge">Showing: <span id="countShown">0</span></div>
+        <div class="badge warn" id="countHigh">High Priority: 0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- list -->
+  <div id="listWrap" class="list"></div>
+</div>
+
+<script>
+/*
+  Plain-JS "My Complaints" page
+  - Update API_BASE to match your backend
+  - Expects JWT in localStorage.token and user meta in localStorage.lasuPortalUser
+  - Complaint object shape described in assistant note
+*/
+
+const API_BASE = "http://localhost:3000/api"; // <<--- set your backend base URL
+const TOKEN_KEY = "token"; // change if your app uses a different key
+const USER_KEY = "lasuPortalUser";
+
+const statusConfig = {
+  pending_la: { label: "Pending - Level Adviser", css: "status-pending" },
+  pending_hod: { label: "Pending - HOD", css: "status-hod" },
+  pending_dean: { label: "Pending - Dean", css: "status-dean" },
+  pending_ict: { label: "Pending - ICT", css: "status-ict" },
+  resolved: { label: "Resolved", css: "status-resolved" },
+  rejected: { label: "Rejected", css: "status-rejected" },
+};
+
+let complaints = [];    // raw from API
+let filtered = [];      // after search/filter
+let user = null;
+
+function checkAuthOrRedirect(){
+  const raw = localStorage.getItem(USER_KEY);
+  const token = localStorage.getItem(TOKEN_KEY);
+  if(!raw || !token){
+    // redirect to welcome/login - change path as needed
+    window.location.href = "/welcome.html";
+    return false;
+  }
+  try {
+    user = JSON.parse(raw);
+    return true;
+  } catch(e){
+    window.location.href = "/welcome.html";
+    return false;
+  }
+}
+
+async function fetchComplaints(){
+  // Endpoint expected to return complaints for the logged in student
+  // Adjust to your API path; this example uses /complaints/my
+  const token = localStorage.getItem(TOKEN_KEY);
+  try {
+    const res = await fetch(\`\${API_BASE}/complaints/my\`, {
+      headers: { "Authorization": \`Bearer \${token}\` }
+    });
+    if(res.status === 401 || res.status === 403){
+      // token expired/invalid
+      localStorage.removeItem(TOKEN_KEY);
+      window.location.href = "/studentLogin.html";
+      return;
+    }
+    const data = await res.json();
+    complaints = Array.isArray(data) ? data : [];
+    applyFilters();
+  } catch(err){
+    console.error("Fetch error:", err);
+    complaints = [];
+    applyFilters();
+  }
+}
+
+function applyFilters(){
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const status = document.getElementById("statusSelect").value;
+
+  filtered = complaints.filter(c => {
+    // search across course_code, title, complaint_type
+    const matchesSearch = !q || (
+      (c.course_code || "").toLowerCase().includes(q) ||
+      (c.course_title || "").toLowerCase().includes(q) ||
+      (c.complaint_type || "").toLowerCase().includes(q)
+    );
+
+    // status filter
+    let matchesStatus = true;
+    if(status === "pending"){
+      matchesStatus = ["pending_la","pending_hod","pending_dean","pending_ict"].includes(c.status);
+    } else if(status === "resolved"){
+      matchesStatus = c.status === "resolved";
+    } else if(status === "rejected"){
+      matchesStatus = c.status === "rejected";
+    }
+
+    return matchesSearch && matchesStatus;
+  });
+
+  renderStats();
+  renderList();
+}
+
+function renderStats(){
+  const total = complaints.length;
+  const pendingCount = complaints.filter(c => ["pending_la","pending_hod","pending_dean","pending_ict"].includes(c.status)).length;
+  const resolvedCount = complaints.filter(c => c.status === "resolved").length;
+  const rejectedCount = complaints.filter(c => c.status === "rejected").length;
+  const highPriority = filtered.filter(c => c.priority_flag || (c.student_cgpa && c.student_cgpa >= 3.5)).length;
+
+  document.getElementById("stat-total").textContent = total;
+  document.getElementById("stat-pending").textContent = pendingCount;
+  document.getElementById("stat-resolved").textContent = resolvedCount;
+  document.getElementById("stat-rejected").textContent = rejectedCount;
+
+  document.getElementById("countShown").textContent = filtered.length;
+  document.getElementById("countHigh").textContent = "High Priority: " + highPriority;
+}
+
+function complaintCardHTML(c){
+  const cfg = statusConfig[c.status] || statusConfig.pending_la;
+  const statusLabel = cfg.label || c.status;
+  const statusClass = cfg.css || "status-pending";
+
+  // small safe helpers
+  const courseTitle = escapeHtml((c.course_code || "") + " - " + (c.course_title || ""));
+  const type = escapeHtml(c.complaint_type || "");
+  const session = escapeHtml(c.session || "");
+  const semester = escapeHtml(c.semester || "");
+  const details = escapeHtml(c.complaint_details || "");
+  const submitted = c.created_date ? new Date(c.created_date).toLocaleString() : "";
+
+  const priorityBadge = (c.priority_flag || (c.student_cgpa && c.student_cgpa >= 3.5))
+    ? '<span class="pill" style="background:#fff7ed;border-color:#fde68a;color:#92400e;margin-left:8px">★ High Priority</span>'
+    : "";
+
+  const cgpaBadge = (typeof c.student_cgpa === "number") ? \`<span class="pill" style="border:1px solid #e6eef9;background:#fff;color:#0f172a">CGPA: \${(c.student_cgpa).toFixed(2)}</span>\` : "";
+
+  const levelBadge = c.level ? \`<span class="pill" style="border:1px solid #eef2f7;background:#fff;color:#0f172a">Level \${escapeHtml(c.level)}</span>\` : "";
+
+  const rejectionHTML = c.rejection_reason ? \`<div style="margin-top:8px;padding:8px;border-radius:8px;background:#fff1f2;border:1px solid #fee2e2;color:#991b1b;font-size:13px">Rejection Reason: \${escapeHtml(c.rejection_reason)}</div>\` : "";
+
+  const detailsPreview = details.length > 240 ? details.slice(0,240) + "…" : details;
+
+  return \`
+    <div class="card" data-id="\${c.id}">
+      <div class="left">
+        <div class="course-line">
+          <div class="small-icon">📄</div>
+          <div>
+            <div class="course-title">\${courseTitle}\${priorityBadge}</div>
+            <div style="margin-top:6px">
+              <span class="pill \${statusClass}" style="margin-right:8px">\${statusLabel}</span>
+              <span class="pill" style="border:1px solid #eef2f7;background:#fff;color:#0f172a;margin-right:8px">\${type}</span>
+              <span class="pill" style="border:1px solid #eef2f7;background:#fff;color:#0f172a">\${session} • \${semester}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="complaint-text">\${detailsPreview}</div>
+        \${rejectionHTML}
+        <div class="meta">Submitted on \${submitted}</div>
+        <div style="margin-top:8px">\${levelBadge} \${cgpaBadge}</div>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn ghost" onclick="goToDetails(\${c.id})">Review →</button>
+      </div>
+    </div>
+  \`;
+}
+
+function renderList(){
+  const wrap = document.getElementById("listWrap");
+  wrap.innerHTML = "";
+  if(filtered.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    const q = document.getElementById("searchInput").value.trim();
+    const status = document.getElementById("statusSelect").value;
+    empty.innerHTML = \`
+      <div style="font-size:34px;color:#cbd5e1">📄</div>
+      <h3>\${q || status!=='all' ? "No Complaints Found" : "No Complaints Yet"}</h3>
+      <p class="small-muted">\${q || status!=='all' ? "Try adjusting your search or filters" : "You haven't submitted any complaints yet"}</p>
+      \${(!q && status==='all') ? '<div style="margin-top:12px"><button id="emptySubmitBtn" class="btn primary">Submit Your First Complaint</button></div>' : ''}
+    \`;
+    wrap.appendChild(empty);
+    const btn = document.getElementById("emptySubmitBtn");
+    if(btn) btn.addEventListener('click', () => window.location.href = "/submitComplaint.html");
+    return;
+  }
+
+  // group of complaint items — render each card sequentially (React grouped cards were used in other pages)
+  for(const c of filtered){
+    const div = document.createElement("div");
+    div.innerHTML = complaintCardHTML(c);
+    wrap.appendChild(div.firstElementChild);
+  }
+
+  // wire up detail buttons (they call goToDetails via onclick attr)
+  // nothing else needed
+}
+
+// utility
+function escapeHtml(s){ return String(s||'').replace(/[&<>"]/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+function goToDetails(id){
+  // navigate to complaint details page; change path if needed
+  window.location.href = '/complaintDetails.html?id=' + encodeURIComponent(id);
+}
+
+/* events */
+document.getElementById("searchInput").addEventListener("input", () => applyFilters());
+document.getElementById("statusSelect").addEventListener("change", () => applyFilters());
+document.getElementById("newComplaintBtn").addEventListener("click", () => window.location.href = "/submitComplaint.html");
+
+/* Init */
+(async function init(){
+  if(!checkAuthOrRedirect()) return;
+  // fetch complaints - endpoint must return complaints for current user
+  await fetchComplaints();
+})();
+</script>
+</body>
+</html>

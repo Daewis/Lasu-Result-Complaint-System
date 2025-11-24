@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Complaints</title>
+    <style>
+        body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom right, #e8f1fc, white, #fff7dd);
+}
+
+.page-wrapper {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px 15px;
+}
+
+.header h1 {
+    font-size: 32px;
+    margin-bottom: 5px;
+    color: #111;
+}
+
+.header p {
+    color: #555;
+}
+
+/* FILTER CARD */
+.filter-card {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.search-wrapper {
+    flex: 1;
+    position: relative;
+}
+
+.search-wrapper .icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.5;
+}
+
+.search-wrapper input {
+    width: 100%;
+    padding: 10px 10px 10px 32px;
+    font-size: 15px;
+}
+
+/* SELECT DROPDOWN */
+select {
+    padding: 10px;
+    min-width: 150px;
+    font-size: 15px;
+}
+
+/* BADGES */
+.badge-row {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.badge {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.badge.gray {
+    background: #eee;
+    color: #444;
+}
+
+.badge.red {
+    background: #ffe5e5;
+    color: #d00;
+}
+
+/* GROUP CARD */
+.group-card {
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.group-header {
+    padding: 20px;
+    border-bottom: 1px solid #ddd;
+    background: #fafafa;
+}
+
+.group-title {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.group-meta {
+    font-size: 14px;
+    color: #666;
+    margin-top: 5px;
+}
+
+/* COMPLAINT ITEM */
+.complaint-item {
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    gap: 15px;
+}
+
+.complaint-item:hover {
+    background: #f8f8f8;
+}
+
+.complaint-left {
+    flex: 1;
+}
+
+.complaint-name {
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.small-badges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.small-badge {
+    padding: 4px 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: #fafafa;
+    font-size: 12px;
+}
+
+.priority {
+    background: #fff4b8;
+    border-color: #e8d477;
+    color: #ac8c00;
+    font-weight: bold;
+}
+
+.complaint-desc {
+    font-size: 14px;
+    color: #444;
+}
+
+/* REVIEW BUTTON */
+.review-btn {
+    padding: 9px 14px;
+    background: #0a46c6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.review-btn:hover {
+    background: #083aa5;
+}
+
+/* EMPTY STATE */
+.empty-card {
+    text-align: center;
+    padding: 60px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+}
+
+.empty-icon {
+    font-size: 60px;
+    color: #ccc;
+}
+
+    </style>
+    
+</head>
+
+<body>
+
+<div class="page-wrapper">
+
+    <!-- HEADER -->
+    <header class="header">
+        <h1>Manage Complaints</h1>
+        <p>Review and process student result complaints</p>
+    </header>
+
+    <!-- SEARCH BOX + FILTERS -->
+    <div class="filter-card">
+        <div class="filter-row">
+
+            <div class="search-wrapper">
+                <span class="icon">🔍</span>
+                <input 
+                    type="text" 
+                    id="searchInput"
+                    placeholder="Search by course code, title, student name, or matric number..."
+                />
+            </div>
+
+            <div>
+                <select id="priorityFilter">
+                    <option value="all">All Priority</option>
+                    <option value="high">High Priority</option>
+                    <option value="normal">Normal Priority</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- BADGES -->
+        <div class="badge-row">
+            <span class="badge gray">Total: <span id="totalCount">0</span></span>
+            <span class="badge red">High Priority: <span id="highCount">0</span></span>
+        </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="complaintsContainer"></div>
+
+</div>
+
+<script>
+    const complaintsContainer = document.getElementById("complaintsContainer");
+const searchInput = document.getElementById("searchInput");
+const priorityFilter = document.getElementById("priorityFilter");
+const totalCount = document.getElementById("totalCount");
+const highCount = document.getElementById("highCount");
+
+let complaints = [];
+let user = null;
+
+// Check authentication
+function checkAuth() {
+    const token = localStorage.getItem("lasu_portal_token");
+    const userData = localStorage.getItem("lasuPortalUser");
+
+    if (!token || !userData) {
+        location.href = "welcome.html";
+        return;
+    }
+
+    user = JSON.parse(userData);
+
+    if (user.userType !== "lecturer") {
+        location.href = "welcome.html";
+    }
+}
+
+checkAuth();
+
+// Fetch complaints
+async function loadComplaints() {
+    try {
+        const token = localStorage.getItem("lasu_portal_token");
+
+        const response = await fetch("/api/complaints/manage", {
+            headers: { Authorization: "Bearer " + token }
+        });
+
+        complaints = await response.json();
+
+        renderComplaints();
+
+    } catch (err) {
+        console.error("Error loading complaints:", err);
+    }
+}
+
+loadComplaints();
+
+
+// Render complaints (grouped)
+function renderComplaints() {
+    const query = searchInput.value.toLowerCase();
+    const priority = priorityFilter.value;
+
+    let filtered = complaints.filter(c => {
+        let searchMatch =
+            c.course_code.toLowerCase().includes(query) ||
+            c.course_title.toLowerCase().includes(query) ||
+            c.student_name.toLowerCase().includes(query) ||
+            c.matric_number.includes(query);
+
+        let priorityMatch =
+            priority === "all" ||
+            (priority === "high" && (c.priority_flag || c.student_cgpa >= 3.5)) ||
+            (priority === "normal" && !c.priority_flag && c.student_cgpa < 3.5);
+
+        return searchMatch && priorityMatch;
+    });
+
+    totalCount.textContent = filtered.length;
+    highCount.textContent = filtered.filter(c => c.priority_flag || c.student_cgpa >= 3.5).length;
+
+    if (filtered.length === 0) {
+        complaintsContainer.innerHTML = `
+            <div class="empty-card">
+                <div class="empty-icon">📄</div>
+                <h3>No Complaints Found</h3>
+                <p>${query ? "Try adjusting your search" : "There are no pending complaints at this time"}</p>
+            </div>
+        `;
+        return;
+    }
+
+    // Group by course
+    let groups = {};
+
+    filtered.forEach(c => {
+        const key = `${c.course_code}_${c.session}_${c.semester}`;
+
+        if (!groups[key]) {
+            groups[key] = {
+                course_code: c.course_code,
+                course_title: c.course_title,
+                session: c.session,
+                semester: c.semester,
+                complaints: []
+            };
+        }
+
+        groups[key].complaints.push(c);
+    });
+
+    complaintsContainer.innerHTML = "";
+
+    Object.values(groups).forEach(group => {
+        const card = document.createElement("div");
+        card.className = "group-card";
+
+        card.innerHTML = `
+            <div class="group-header">
+                <div class="group-title">
+                    ${group.course_code} - ${group.course_title}
+                </div>
+                <div class="group-meta">
+                    ${group.session} • ${group.semester} • ${group.complaints.length} complaint(s)
+                </div>
+            </div>
+        `;
+
+        group.complaints.forEach(c => {
+            const item = document.createElement("div");
+            item.className = "complaint-item";
+
+            item.innerHTML = `
+                <div class="complaint-left">
+                    <div class="complaint-name">
+                        ${c.student_name}
+                        ${(c.priority_flag || c.student_cgpa >= 3.5)
+                            ? `<span class="small-badge priority">⭐ High Priority</span>`
+                            : ""}
+                    </div>
+
+                    <div class="small-badges">
+                        <span class="small-badge">${c.matric_number}</span>
+                        <span class="small-badge">Level ${c.level}</span>
+                        <span class="small-badge">CGPA: ${c.student_cgpa.toFixed(2)}</span>
+                    </div>
+
+                    <div class="complaint-desc">
+                        <b>Type:</b> ${c.complaint_type}<br>
+                        ${c.complaint_details}
+                    </div>
+                </div>
+
+                <button class="review-btn"
+                    onclick="location.href='complaint-details.html?id=${c.id}'">
+                    Review →
+                </button>
+            `;
+
+            card.appendChild(item);
+        });
+
+        complaintsContainer.appendChild(card);
+    });
+}
+
+// Event listeners
+searchInput.addEventListener("input", renderComplaints);
+priorityFilter.addEventListener("change", renderComplaints);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecturer Registration | LASU Portal</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(to bottom right, #e0f2f1, #ffffff, #a7f3d0); /* Light green/teal gradient */
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 40px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+  
+  /* NEW HEADER STYLES */
+  .form-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+  .back-button {
+    width: 40px;
+    height: 40px;
+    background-color: #f0fdf4; /* Very light green background */
+    border: 1px solid #d1fae5;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: background-color 0.2s, box-shadow 0.2s;
+  }
+  .back-button:hover {
+    background-color: #e0f2f1;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  .back-button svg {
+    width: 20px;
+    height: 20px;
+    color: #059669; /* Teal color for the arrow */
+  }
+  
+  /* Existing Styles Adjusted */
+  h1 { margin: 0; font-size: 24px; font-weight: 600; color: #059669;} /* Green/Teal Heading */
+  .portal-subtitle { margin: 0; color: #777; font-size: 14px;}
+
+  p { margin: 0 0 15px; color: #777; font-size: 14px;}
+  label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 14px; color: #555;}
+  input, select, button {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px; /* Space between inputs */
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 16px;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus {
+    border-color: #059669; /* Teal focus color */
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.3);
+  }
+  button {
+    background-color: #059669; /* Teal button */
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  button:hover { background-color: #047857; }
+  .alert { 
+    background-color: #fee2e2; 
+    padding: 15px; 
+    border-radius: 8px; 
+    color: #b91c1c; 
+    margin-bottom: 20px; 
+    border: 1px solid #fca5a5; 
+    font-size: 14px;
+  }
+  .info { 
+    background-color: #d1fae5; 
+    padding: 15px; 
+    border-radius: 8px; 
+    color: #065f46; 
+    margin-bottom: 20px; 
+    border-left: 4px solid #059669; /* Teal border */
+    font-size: 14px;
+  }
+  .link { color: #059669; text-decoration: none; font-weight: 600; }
+  .link:hover { color: #047857; }
+  
+  /* Responsive Grid Layouts */
+  .grid { display: grid; gap: 20px; margin-bottom: 10px;}
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-4 { grid-template-columns: 1fr 3fr; } /* For Title and First Name */
+
+  @media (max-width: 600px) {
+    .container {
+      margin: 20px;
+      padding: 25px;
+    }
+    .grid-2, .grid-4 {
+      grid-template-columns: 1fr; /* Stack columns on mobile */
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  
+  <div class="form-header">
+    <a href="welcome.html" class="back-button" title="Back to Welcome Page">
+        <!-- SVG for Left Arrow -->
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+        </svg>
+    </a>
+    <div>
+        <h1>Lecturer Registration</h1>
+        <p class="portal-subtitle">LASU Result Complaint Portal</p>
+    </div>
+  </div>
+  
+  <div id="error" class="alert" style="display:none;"></div>
+
+  <form id="lecturerForm">
+    
+    <p style="font-size: 16px; font-weight: 600; color: #059669; border-bottom: 1px solid #eee; padding-bottom: 10px;">Personal Details</p>
+
+    <!-- Row 1: Title and First Name -->
+    <div class="grid grid-4">
+      <div>
+        <label for="title">Title *</label>
+        <select id="title" required>
+          <option value="">Title</option>
+          <option>Mr</option>
+          <option>Mrs</option>
+          <option>Dr</option>
+          <option>Prof</option>
+        </select>
+      </div>
+      <div>
+        <label for="first_name">First Name *</label>
+        <input type="text" id="first_name" required>
+      </div>
+    </div>
+    
+    <!-- Row 2: Middle Name and Surname -->
+    <div class="grid grid-2">
+      <div>
+        <label for="middle_name">Middle Name</label>
+        <input type="text" id="middle_name">
+      </div>
+      <div>
+        <label for="surname">Last name *</label>
+        <input type="text" id="last_name" required>
+      </div>
+    </div>
+
+    <!-- Row 3: Staff Number and Email -->
+    <div class="grid grid-2">
+        <div>
+            <label for="staff_number">Staff Number *</label>
+            <input type="text" id="staff_number" placeholder="e.g., LSU1234" required>
+        </div>
+        <div>
+            <label for="email">School Email *</label>
+            <input type="email" id="email" placeholder="e.g., firstname.surname@lasu.edu.ng" required>
+        </div>
+    </div>
+
+    <p style="font-size: 16px; font-weight: 600; color: #059669; border-bottom: 1px solid #eee; padding-bottom: 10px;">Academic Role</p>
+    
+    <!-- Row 4: Faculty and Department -->
+    <div class="grid grid-2">
+        <div>
+            <label for="faculty">Faculty *</label>
+            <select id="faculty" required>
+                <option value="">Select Faculty</option>
+            </select>
+        </div>
+        <div>
+            <label for="department">Department *</label>
+            <select id="department" required disabled>
+                <option value="">Select Faculty First</option>
+            </select>
+        </div>
+    </div>
+    
+    <!-- Row 5: Role Type and Conditional Level -->
+    <div class="grid grid-2">
+        <div>
+            <label for="role_type">Role *</label>
+            <select id="role_type" required>
+                <option value="">Select Role</option>
+                <option value="level_adviser">Level Adviser</option>
+                <option value="hod">Head of Department (HOD)</option>
+                <option value="dean">Dean of Faculty</option>
+            </select>
+        </div>
+        <div id="level_container" style="display: none;">
+            <label for="level">Level Advising *</label>
+            <select id="level" required disabled>
+                <option value="">Select Level</option>
+                <option>100</option>
+                <option>200</option>
+                <option>300</option>
+                <option>400</option>
+                <option>500</option>
+            </select>
+        </div>
+    </div>
+
+    <p style="font-size: 16px; font-weight: 600; color: #059669; border-bottom: 1px solid #eee; padding-bottom: 10px;">Security</p>
+    
+    <!-- Row 6: Password Fields -->
+    <div class="grid grid-2">
+        <div>
+            <label for="password">Password *</label>
+            <input type="password" id="password" required placeholder="Must be at least 6 characters">
+        </div>
+        <div>
+            <label for="confirm_password">Confirm Password *</label>
+            <input type="password" id="confirm_password" required placeholder="Re-enter password">
+        </div>
+    </div>
+
+
+    <button type="submit">Register Account</button>
+    <p style="text-align:center; font-size:14px; margin-top: 10px;">Already have an account? <a href="lecturerLogin.html" class="link">Login here</a></p>
+  </form>
+</div>
+
+<script>
+// --- Data Structure for Dependent Dropdowns ---
+const facultiesAndDepartments = {
+    "Faculty of Arts": ["English Language", "Foreign Language", "History And International Relations", "Linguistics, African Languages and Communications Art", "Music", "Philosophy", "Religions", "Theatre Arts"],
+    "Faculty of Education": ["Educational Foundations and Counselling Psycology", "Educational Management", "Human kinetics & Health Education", "Lang, Arts and Sciences", "Science & Tech Education"],
+    "Faculty of Science": ["Biochemistry", "Botany", "Chemistry", "Computer Science", "Fisheries", "Mathematics", "Microbiology", "Physics", "Science Laboratory Technology", "Zoology And Environmental Biology"],
+    "Faculty of Law": ["Business Law", "International And Islamic Law", "Jurisprudence And International Law", "Law", "Public And Private Law"],
+    "Faculty of Management Sciences": ["Accounting", "Banking And Finance", "Business Administration", "Industrial Relations And Personnel Management", "Insurance", "Local Government Administration and Development Studies", "Management Technology", "Marketing", "Public Administrations"],
+    "Faculty of Social Sciences": ["Economics", "Geography & Planning", "Political Science", "Psychology", "Sociology"],
+    "School of Transport": ["Transport management and operations", "Transport management and policy", "Transport management and infrastructure"],
+    "School of Communications": ["Broadcasting", "Journalism", "Public Relations and Advertising"]
+};
+
+// --- DOM Elements ---
+const form = document.getElementById("lecturerForm");
+const errorDiv = document.getElementById("error");
+const facultySelect = document.getElementById("faculty");
+const departmentSelect = document.getElementById("department");
+const roleTypeSelect = document.getElementById("role_type");
+const levelContainer = document.getElementById("level_container");
+const levelSelect = document.getElementById("level");
+
+// --- Custom Modal Function (replaces alert/console error) ---
+const showModal = (title, message, isSuccess = false) => {
+    errorDiv.textContent = `${title}: ${message}`;
+    // Change style based on success/error
+    errorDiv.className = isSuccess ? 'info' : 'alert';
+    errorDiv.style.display = "block";
+    // Scroll to the top to ensure the message is seen
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// --- 1. Populate Faculty Dropdown on Load ---
+document.addEventListener("DOMContentLoaded", () => {
+    const faculties = Object.keys(facultiesAndDepartments);
+    faculties.forEach(faculty => {
+        const option = document.createElement("option");
+        option.value = faculty;
+        option.textContent = faculty;
+        facultySelect.appendChild(option);
+    });
+});
+
+// --- 2. Dependent Dropdown Logic (Faculty -> Department) ---
+facultySelect.addEventListener("change", function() {
+    const selectedFaculty = this.value;
+    departmentSelect.innerHTML = '<option value="">Select department</option>'; // Reset
+    departmentSelect.disabled = true;
+
+    if (selectedFaculty && facultiesAndDepartments[selectedFaculty]) {
+        const departments = facultiesAndDepartments[selectedFaculty];
+        departments.forEach(dept => {
+            const option = document.createElement("option");
+            option.value = dept;
+            option.textContent = dept;
+            departmentSelect.appendChild(option);
+        });
+        departmentSelect.disabled = false;
+    }
+});
+
+// --- 3. Conditional Level Field Display and Grid Adjustment ---
+roleTypeSelect.addEventListener("change", function() {
+    const gridContainer = roleTypeSelect.parentElement.parentElement; // The .grid-2 container
+    
+    if (this.value === 'level_adviser') {
+        levelContainer.style.display = 'block';
+        levelSelect.disabled = false;
+        levelSelect.required = true;
+        
+        // Ensure the grid is two columns when Level is visible
+        gridContainer.style.gridTemplateColumns = 'repeat(2, 1fr)';
+    } else {
+        levelContainer.style.display = 'none';
+        levelSelect.disabled = true;
+        levelSelect.required = false;
+        levelSelect.value = ''; // Clear value if hidden
+
+        // Make the role select take up the full width when Level is hidden
+        gridContainer.style.gridTemplateColumns = '1fr'; 
+    }
+});
+
+
+// --- 4. Form Submission Logic ---
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+  errorDiv.style.display = "none";
+
+  const title = document.getElementById("title").value;
+  const first_name = document.getElementById("first_name").value.trim();
+  const middle_name = document.getElementById("middle_name").value.trim();
+  const last_name = document.getElementById("last_name").value.trim();
+  const staff_number = document.getElementById("staff_number").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const faculty = facultySelect.value;
+  const department = departmentSelect.value;
+  const role_type = roleTypeSelect.value;
+  const level = levelSelect.value; // Will be empty if not Level Adviser
+  const password = document.getElementById("password").value;
+  const confirm_password = document.getElementById("confirm_password").value;
+
+
+  // Client-side validation checks
+  // Check required fields (basic fields + role/level condition)
+  if(!title || !first_name || !last_name || !staff_number || !email || !faculty || !department || !role_type || !password || !confirm_password){
+    showModal("Validation Error", "All required fields must be filled.");
+    return;
+  }
+  
+  // Check Level Adviser specific requirement
+  if (role_type === 'level_adviser' && !level) {
+    showModal("Validation Error", "You must select a level if registering as a Level Adviser.");
+    return;
+  }
+
+  // Password validation
+  if (password.length < 6) {
+    showModal("Validation Error", "Password must be at least 6 characters long.");
+    return;
+  }
+  if (password !== confirm_password) {
+    showModal("Validation Error", "Password and Confirm Password do not match.");
+    return;
+  }
+  
+  // Email format check (basic check as per previous logic)
+  const expectedEmail = `${first_name.toLowerCase().replace(/\s/g, '')}${last_name.toLowerCase().replace(/\s/g, '')}@lasu.edu.ng`;
+  if(email.toLowerCase() !== expectedEmail){
+    showModal("Validation Error", `Email format must be: ${first_name.toLowerCase().replace(/\s/g, '')}${surname.toLowerCase().replace(/\s/g, '')}@lasu.edu.ng`);
+    return;
+  }
+  
+  // Construct the data payload for the server
+ const formData = {
+    title,
+    first_name,
+    middle_name,
+    last_name,   
+    staff_number,
+    department,
+    faculty,
+    role_type,
+    level: role_type === 'level_adviser' ? level : null,
+    email,
+    password,
+    confirm_password,
+};
+;
+
+  try {
+     const response = await fetch('/auth/registerLecturer', { 
+       method: 'POST',
+        headers: { 'Content-Type': 'application/json', },
+      body: JSON.stringify(formData),
+   });
+
+    const result = await response.json();
+
+    if (response.ok && result.success) {
+        showModal('Registration Successful', result.message || 'Lecturer account successfully created! ', true);
+        // Redirect to login after a short delay
+        setTimeout(() => {
+            window.location.href = "lecturerLogin.html";
+        }, 3000); 
+    } else {
+        showModal('Registration Failed', result.message || 'An unknown error occurred during registration.');
+    }
+
+  } catch (error) {
+      console.error('Network or server error during registration:', error);
+      showModal('Network Error', 'Could not complete registration due to a network or server issue.');
+  }
+});
+</script>
+</body>
+</html>
+
+
